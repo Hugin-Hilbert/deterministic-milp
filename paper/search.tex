@@ -1,0 +1,266 @@
+\section{The search and its cost}\label{sec:search}
+
+We prove the decision part of Theorem~\ref{thm:query} for a compact
+convex set
+$P\subseteq[-2^b,2^b]^n$. We take $n\ge1$ and set $R_0=n2^b$.
+The algorithm branches by imposing integer labels and stretches
+by changing the metric on the same section. Each branch reduces the
+dimension. Each stretch consumes a bounded determinant budget.
+
+A node consists of a rational affine space $x_0+U$ with integer
+representative $x_0$ and a metric. Put
+$\mathcal L=\Z^n\cap U$. We maintain a rational invertible matrix $T$
+on the entire original space. The current objects are
+\[
+ V=TU,\qquad C=T\big((P\cap(x_0+U))-x_0\big),\qquad
+ S=T\mathcal L,\qquad D=S^* .
+\]
+The map $x\mapsto T(x-x_0)$ identifies the integer candidates in
+the section with $C\cap S$. At entry, test $P\cap(x_0+U)$ for
+emptiness. Reject an empty section and accept a nonempty section
+of dimension $\dim U=0$. Pull each further query on $C$ back through
+this map and add at most $n$ equations defining $x_0+U$.
+The actual dimension of $C$ may be smaller than $\dim U$.
+
+\subsection{Three ingredients}
+
+The first two ingredients are algorithms. The third explains why
+the existence of one table can settle the entire node.
+\begin{enumerate}[leftmargin=*,label=\arabic*.]
+\item \textbf{A lattice subspace.}
+Given a positive rational $s$, Lemma~\ref{lem:filter} returns a lattice
+subspace $W$ of $D$, possibly zero, such that
+\begin{equation}\label{eq:filter}
+ \tau(P_{W^\perp}D)\ge s,\qquad
+ \tau((D\cap W)^*)\ge 1/(C_1s),\qquad C_1=2^{36}.
+\end{equation}
+The second inequality bounds the covolume of every rank-$r$ discrete
+orthogonal quotient of $D\cap W$ by $(C_1s)^r$.
+Consequently if $s'>C_1s$, every output at $s'$ contains $W$.
+Otherwise project $D\cap W$ onto the orthogonal complement of the new
+output. This image is discrete, and its volume is at most that of the
+orthogonal quotient by the kernel, contradicting the first inequality
+at $s'$.
+
+\item \textbf{A table or a direction.}
+For nonzero rational subspaces $W_j$ and thresholds $0<\delta_j\le1$,
+Lemma~\ref{lem:table} either certifies the existence of a smooth
+map $h\colon\R^n\to C$ with
+\begin{equation}\label{eq:pass}
+ \E\|Dh(G)v\|^2\le36\|v\|^2\quad(v\in\R^n),\qquad
+ \langle v,\E Dh(G)v\rangle\ge c_2\delta_j\|v\|^2
+ \quad(v\in W_j),\qquad c_2=2^{-21},
+\end{equation}
+or returns rational matrices $Q_j\succeq0$ with range in $W_j$, satisfying
+\begin{equation}\label{eq:fail}
+ \sum_j\tr Q_j=1,\qquad
+ \sum_j\delta_j^{-1}\tr(Q_j M)\le 1/10 .
+\end{equation}
+Here $M$ is from \eqref{eq:pair}. Lemma~\ref{lem:map} supplies the
+unknown witness required in Lemma~\ref{lem:table}. The subspace and table algorithms are
+deterministic with cost $2^{O(n)}$ times a polynomial in the node
+description length, the bit length of an outer box for $C$ and the
+largest $1/\delta_j$. Here the node description contains only the
+rational lattice and affine data. The cost counts each query as one
+step in addition to the bit operations to prepare it.
+
+\item \textbf{The section at the mean.}
+Suppose \eqref{eq:pass} holds on $W=W_j$ and let
+$a_0=\E h(G)$. We claim that for $0\ne J\subseteq W$
+and a full lattice $\Lambda$ of $J$,
+\begin{equation}\label{eq:section}
+ \mu\big(\Lambda,P_W(C-a_0)\cap J\big)
+ \le \frac{C_2}{(c_2\delta_j)^2\tau(\Lambda^*)},\qquad C_2=64.
+\end{equation}
+To prove this, apply \cite[Lemma 4.3]{LRR} with no auxiliary space.
+In $W$ let $X=P_W h(G)$, $B_0=P_W C$ and $a=P_W a_0$. The point $a$
+is interior to $B_0$ in $W$. Otherwise a supporting hyperplane would
+make a nonzero normal component of $X$ constant almost surely, hence
+everywhere by continuity and full Gaussian support. Its mean directional
+derivative would vanish, contradicting \eqref{eq:pass}.
+
+Set $e=c_2\delta_j$, $\lambda=e/36$, $A=\lambda P_W Dh(G)|_W$,
+$Y=\lambda P_W G$ and $r^3=1-e^2/36$. For any smooth test function
+$\phi$ and $v\in W$, Gaussian integration by parts gives
+\[
+ \E\langle Av,\nabla\phi(X)\rangle=\E[\phi(X)\langle Y,v\rangle],
+ \qquad \E\langle Y,v\rangle^2=\lambda^2\|v\|^2.
+\]
+By \eqref{eq:pass},
+$\E\|(I-A)v\|^2\le(1-2\lambda e+36\lambda^2)\|v\|^2=r^3\|v\|^2$.
+The cited lemma now bounds the covering radius of $(B_0-a)\cap J$
+by $\lambda/((1-r)^{3/2}\tau(\Lambda^*))$. Since
+$1-r\ge e^2/108$, this gives \eqref{eq:section}.
+No mean or covering radius is needed numerically.
+\end{enumerate}
+
+\subsection{The decision procedure}
+We use geometrically increasing determinant thresholds. At level $j$
+the derivative requirement weakens as $\delta_j$ decreases, and the
+larger determinant threshold compensates for the resulting increase
+in \eqref{eq:section}. The summability of $j\delta_j$ will also
+bound the total determinant potential.
+
+Let $R=2^{38}$, $b_0=2^{68}$, $b_j=b_0 R^j$ and
+$\delta_j=(j+1)^{-4}$. In particular
+\begin{equation}\label{eq:budget}
+ \sum_{j\ge1}\frac{C_2}{(c_2\delta_j)^2 b_{j-1}}<1 .
+\end{equation}
+The first term is $2^{-12}$ and successive ratios are at most $2^8/R$.
+Initially $U=\R^n$, $x_0=0$ and $T=\sigma I$ with $\sigma$ the largest
+dyadic power at most $1/(4b_0R_0)$. Let $J_*$ be the first positive index
+with $b_{J_*}>1/\sigma$. All changes of metric are expansions, so
+$\sigma_{\min}(T)\ge\sigma$.
+
+\lead{Branch when a label is available}
+Compute $W_0$ by \eqref{eq:filter} at $b_0$. If $d=\dim W_0>0$, then
+$\Gamma=P_{W_0} S=(D\cap W_0)^*$ satisfies $\tau(\Gamma)\ge c$
+for $c=1/(C_1b_0)$. Use Lemma~\ref{lem:branch} to list
+$u\in\Gamma\cap P_{W_0} C$. Create a child for each label by adding
+\[
+ P_{W_0}T(x-x_0)=u .
+\]
+Retain $T$ and recompute the integer representative and kernel.
+The new dual is $P_{W_0^\perp}D$, with $\tau\ge b_0$.
+The sections partition the integer candidates. Recursively test
+the children and accept if any child accepts. An empty list of
+labels gives immediate rejection.
+
+\lead{Build the flag otherwise}
+Now $\tau(D)\ge b_0$. Compute $W_j$ by \eqref{eq:filter} at $b_j$
+for $1\le j\le J_*$. They are nested and $W_{J_*}=V$.
+Indeed $\mathcal L^*$ is generated by projections of the standard basis
+onto $U$. Transporting these generators to $D$ by the inverse transpose
+of $T|_U\colon U\to V$ gives generators of length at most $1/\sigma$.
+No nonzero quotient can have minimum length exceeding this. Run the table
+test on all nonzero $W_j$, taking $Q_j=0$ for omitted indices.
+
+\lead{Accept a passing table}
+For each strict increase take $J=W_j\cap W_{j-1}^\perp$ and
+$\Lambda=P_J(S\cap W_{j-1}^\perp)$. Its dual is
+$(P_{W_{j-1}^\perp}D)\cap J$, with $\tau\ge b_{j-1}$.
+The body in \eqref{eq:section} equals
+$P_J((C-a_0)\cap W_{j-1}^\perp)$.
+Match an arbitrary target in $V$ successively on these orthogonal layers.
+On layer $j$ use the corresponding summand in \eqref{eq:budget} as
+dilation. Lift both the lattice vector and the body point to
+$W_{j-1}^\perp$ and subtract them from the current target.
+Each subtraction preserves the components already matched.
+The sum of the scaled body points belongs to $C-a_0$ by convexity and
+\eqref{eq:budget}. Hence $S+(C-a_0)=V$, so $S+C=V$.
+Taking target zero and using $-S=S$ proves feasibility.
+
+\lead{Stretch on a failed test}
+From \eqref{eq:fail} form
+\[
+ Z=\sum_j\tr Q_j/\delta_j,\qquad B_j=Q_j/(\delta_j Z),\qquad
+ B=\sum_j B_j,\qquad p=\sum_j\delta_j\tr B_j=1/Z .
+\]
+Then $\tr B=1$, $p\ge\delta_{J_*}$ and $\tr(BM)\le p/10$.
+With $q=2^{-16}\delta_{J_*}$, replace $T$ by $(I+qB)T$, round
+outward as specified below and revisit the same affine space.
+The linear transformation preserves the integer question. This step
+makes a single child of unchanged dimension. Both capacity and the
+determinant potential below are used only to bound the work.
+
+\subsection{A single bound on the entire tree}
+
+Following \cite[Section 2.7]{LRR}, define
+\[
+ A(D)=\sum_{j=1}^{J_*}\delta_j P_j(D),\qquad
+ P_j(D)=\max_{N\subseteq D}\{\rank N\log(2C_1 b_j)-\log\det N\}.
+\]
+Include the zero sublattice. Each maximum exists by exterior power
+discreteness. A maximizer is primitive and its span contains $W_j$.
+Otherwise adjoining $D\cap W_j$ increases the covolume by a factor at most
+$(C_1 b_j)^r$ for a rank increase $r>0$, by the quotient bound
+in \eqref{eq:filter}. This would increase the objective.
+
+Every node has $\tau(D)\ge b_0/2$. This holds initially and after branching.
+A stretch begins with $\tau(D)\ge b_0$, and its total expansion including
+rounding is at most two. Thus
+\[
+ 0\le A(D)\le n C_3,\qquad C_3=\sum_{j\ge1}\delta_j\log(4 C_1 R^j)<\infty.
+\]
+A branch of rank $d$ decreases $A$ by at most $C_3d$.
+Indeed, project a maximizer $N$ to the new dual. If it loses rank $r$,
+the kernel has covolume at least $(b_0/2)^r$ and the image has covolume
+at most $\det N/(b_0/2)^r$. Use this image as competitor in the new maximum.
+
+A stretch contracts each maximizing lattice in the dual. If $U_j$ has
+orthonormal columns spanning the maximizer at level $j$, the gain in
+its negative log covolume before rounding is at least
+\[
+ -\tfrac12\log\det(U_j^\top(I+qB)^{-2}U_j)
+ \ge \tfrac q2\tr(U_j^\top B U_j)\ge\tfrac q2\tr B_j .
+\]
+Indeed $I-(I+qB)^{-2}\succeq qB$ by diagonalizing $B$. Apply
+$-\log(1-x)\ge x$ to the compression. Since $B\succeq B_j$ and
+the column space of $U_j$ contains the range of $B_j$, the trace
+of the compression of $B$ is at least $\tr B_j$.
+Outward rounding can only increase this gain, using the inverse transpose
+between the old and new spans. Therefore $A$ increases by at least $qp/2$.
+By Lemma~\ref{lem:stretch}, including the rounding allowance below,
+\[
+ \Delta\log W\le qp/10+512q^2+q\delta_{J_*}/100 < qp/2 .
+\]
+
+Give a node of dimension $m=\dim U$ the weight
+\[
+                   C_4^m W(C)\exp(-A(D)),\qquad C_4\ge A_c e^{C_3}.
+\]
+Stretching does not increase this weight. In a branch of rank $d$,
+Lemma~\ref{lem:branch} bounds the sum of capacities by $A_c^d W(C)$.
+The decrease in $A$ costs at most $e^{C_3d}$, so the sum of child
+weights is at most the parent weight. Translation to a new integer
+representative preserves the capacity of each section. At the root $\operatorname{diam} C\le2\sigma R_0\le1$, so the root
+weight is at most $e^\pi C_4^n$. As $A\le n C_3$, the sum of
+capacities at each depth is at most $e^{nC_3+\pi}C_4^n$.
+This also bounds the number of nonempty nodes. The cumulative rank loss
+is at most $n$ on any path. Thus the sum of the increases of $A$ on a
+path is at most $2C_3n$. Each stretch contributes at least
+$2^{-17}\delta_{J_*}^2$, giving depth $O(n(J_*+1)^8)$.
+
+\subsection{Bit complexity of the decision procedure}
+
+\lead{Outward rounding}
+Set $T_1=(I+qB)T$ and $\epsilon=q\delta_{J_*}/(1000n)$.
+Round $(1+\epsilon)T_1$ entrywise to a fixed dyadic grid of mesh at most
+$\epsilon\sigma/(2n)$ and within a factor two of this value.
+The rounding error has operator norm at most $\epsilon\sigma/2$.
+Hence the new matrix times $T_1^{-1}$ has singular values in
+$[1,1+2\epsilon]$. On every subspace the increase in log volume
+is at most $2n\epsilon< q\delta_{J_*}/100$.
+The depth bound gives $\log^+\|T\|=\poly(n,b)$ since
+$J_*=O(1+\log R_0)$. Thus the rounded entries have polynomial bit
+length. A table test can use exponentially many bits internally.
+Its matrix output is used for one multiplication before this rounding.
+
+\lead{Integer sections}
+If $\mathcal L'$ is the kernel lattice after a rank-$d$ branch, then
+\[
+          \det\mathcal L'\le\det\mathcal L\,(\|T\|/c)^d .
+\]
+Indeed the orthogonal quotient by the kernel maps to $\Gamma$ with
+operator norm at most $\|T\|$ and $\det\Gamma\ge c^d$.
+Summing logarithms along a path gives $\det\mathcal L\le 2^{\poly(n,b)}$.
+Every maximal minor of a basis of this primitive integer lattice is
+bounded by its covolume. Ratios of minors therefore give short integer
+equations for $U$ by clearing a common denominator.
+For each new label, solve the old equations together with the label
+equations over the rationals. Any solution gives the right hand sides
+of the short equations, since they are constant on the new affine
+space. They are integers because the label belongs to the image lattice.
+They have polynomial bit length by the original outer box and the
+existence of a real point of $P$ in the section. The rational solution
+used in this calculation need not lie in $P$.
+
+Rebuild a representative and a primitive basis by integer normal forms.
+All persistent data now have bit length $\poly(n,b)$. In particular
+$\|T\|(R_0+\|x_0\|)$ provides an outer bound for $C$ whose logarithm
+is polynomial in $n,b$. The largest $1/\delta_j$ is polynomial as well.
+Thus the costs of Lemmas~\ref{lem:branch}, \ref{lem:table} and
+\ref{lem:filter} sum to $2^{O(n)}\poly(1+b)$ bit operations and
+queries over the tree. At most $4n+1$ rational inequalities per
+query suffice, counting each equality twice. This proves the decision
+claim of Theorem~\ref{thm:query}.

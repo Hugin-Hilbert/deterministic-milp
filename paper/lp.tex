@@ -1,0 +1,147 @@
+\section{Exact mixed integer optimization}
+\label{sec:lp}
+
+Consider $P$ from Theorem~\ref{thm:query}. Once existence is known,
+recover the integer coordinates in order. For coordinate $i$, maintain
+an interval of integers containing its smallest feasible value subject
+to the previous choices. A call to the decision procedure with a single
+additional upper bound halves the interval. We need at most $b+2$ calls
+per coordinate. The previously fixed coordinates require at most $2n$
+rows, and each decision query uses at most $4n+1$ further rows, so the
+oracle of Theorem~\ref{thm:query} suffices. For $n=0$ a single emptiness
+query settles the question. This proves the theorem.
+
+\subsection{The explicit LP interface}
+
+In the mixed integer problem let
+\[
+ \mathcal P=\{(x,y)\in\R^n\times\R^k: Ax+By\le a,\ -2^b\le x_i\le2^b\},
+ \qquad f(x,y)=c^\top x+g^\top y.
+\]
+The projection of this polyhedron onto $x$ is compact when nonempty,
+even when the variables $y$ are unbounded. A Boolean query on the
+projection amounts to one continuous LP over $\mathcal P$ with the
+extra rows imposed on $x$. The projection is never written out.
+
+We use the strongly polynomial LP theorem of OpenAI
+\cite[Theorem 1]{LP} as an input. For explicitly listed real linear
+inequalities, it decides feasibility and optimizes a real linear
+objective, including detecting an improving ray, in a number of exact
+arithmetic, comparison and control steps polynomial in the row and
+column counts. On rational data it has the polynomial intermediate
+length guarantee of that theorem. Each call here has $m+O(n+1)$ rows
+and $n+k$ variables. A rational coefficient in an auxiliary row can be
+constructed from zero and one by reading its bits, with cost charged
+to the query description. No scalar from the original problem is
+rounded to set the precision of a lattice computation.
+
+First decide mixed integer feasibility by Theorem~\ref{thm:query}.
+If feasible, optimize the continuous relaxation. An improving recession
+ray must have zero $x$ component by the box. It therefore gives mixed
+integer unboundedness from any feasible mixed integer point.
+Otherwise the optimum $\theta_*$ over mixed integer points is finite
+and attained, since there are only finitely many $x$ and each remaining
+problem is a linear program.
+
+\subsection{Simulating a threshold just above the optimum}
+
+For a real threshold $\theta$ let $P_\theta$ be the projection with
+$f(x,y)\ge\theta$ imposed. Denote the mixed integer feasibility
+decision for this projection by $\mathcal D(\theta)$.
+It is true precisely for $\theta\le\theta_*$. In a run of
+Theorem~\ref{thm:query} on $P_\theta$, every operation between
+queries is a bit operation independent of $\theta$ once the preceding
+answers are fixed. In particular the algorithm cannot branch on the
+coordinates of a real LP witness. This is the reason for using Boolean
+queries in the matrix search.
+
+Run one simulation whose intended answers are those for thresholds
+strictly above and sufficiently close to $\theta_*$. Whenever the
+simulation asks whether $P_\theta$ meets $Hx\le h$, optimize $f$ over
+the continuous polyhedron $\mathcal P\cap\{Hx\le h\}$.
+If empty, answer no. Otherwise let $\beta$ be the returned maximum.
+The query in an ordinary run would have answer $[\theta\le\beta]$.
+Use one ordinary call to $\mathcal D(\beta)$ to determine the simulated
+answer as follows.
+\begin{itemize}
+\item If $\mathcal D(\beta)$ is true, then $\beta\le\theta_*$.
+Record $\beta$ and answer no.
+\item If $\mathcal D(\beta)$ is false, then $\beta>\theta_*$.
+Answer yes.
+\end{itemize}
+For every finite prefix of the simulation, all these answers hold on
+a common nonempty interval immediately to the right of $\theta_*$.
+Its length may be arbitrarily small. We never need to compute it.
+The simulation terminates within the uniform decision bound, since
+any longer finite prefix would also occur in an ordinary run.
+Its final decision is infeasibility.
+
+The largest recorded $\beta$ equals $\theta_*$. Indeed, every recorded
+value is at most $\theta_*$. If none equals it, including the case
+when there is no record, every answer along the same path is unchanged
+at $\theta=\theta_*$. The algorithm would incorrectly reject an attained
+optimum. This proves exact recovery of the value without a grid on
+the objective axis. Use coordinate recovery on $P_{\theta_*}$, then
+one LP with that integer vector fixed to recover $y$.
+
+\lead{Cost}
+If $T=2^{O(n)}\poly(1+b)$ bounds the Boolean procedure, the simulation
+uses at most $T$ continuous optimizations and $T$ ordinary threshold
+decisions. Each ordinary decision uses at most $T$ continuous feasibility
+tests. There is no further nesting. Including recovery leaves both the
+total query description cost and the number of LP calls at
+$2^{O(n)}\poly(1+b)$. Applying \cite[Theorem 1]{LP} proves the
+arithmetic bound of Theorem~\ref{thm:main}.
+
+\lead{Rational data}
+The rows prepared by the Boolean procedure have
+length at most $T$. The thresholds $\beta$ come from LPs with the
+original data and such rows, and enter only ordinary decisions or
+final recovery. Consequently polynomial intermediate bit bounds
+compose to fixed depth. The rational bit bound also follows using
+any polynomial bit-time LP algorithm for these calls.
+
+\subsection{Removing the integer box for rational input}
+
+Consider a rational system without the integer box. Let $p=n+k$,
+write $z=(x,y)$ and clear the denominators of the
+inequalities to obtain $Mz\le a$. Split the homogenized cone
+$\{(z,t):Mz\le ta,\ t\ge0\}$ by the orthants of $z$ for this argument
+only. Each piece is pointed. Every extreme ray has an integer generator
+of maximum absolute coordinate at most $H=p!M_0^p$, by taking minors
+of $p$ independent active rows. Here $M_0$ bounds one and the absolute
+entries of the cleared data.
+
+Express any feasible $(z,1)$ with integer $x$ as a nonnegative combination
+of at most $p+1$ generators in its orthant. The coefficients of generators
+with positive last coordinate are at most one. For each generator with last coordinate zero,
+subtract its integer multiple given by the floor of its coefficient.
+All remaining coefficients lie in $[0,1]$ and the last coordinate is
+still one.
+The new point is feasible with integer $x$ and all coordinates bounded
+by $(p+1)H$. For a finite continuous optimum none of the removed rays
+improves the objective, so the new point has objective at least the old
+one. If the continuous relaxation is unbounded above and a mixed integer
+point exists, a rational improving ray can be scaled to have integral
+$x$ component, which proves mixed integer unboundedness.
+
+Thus a box on $x$ with $2^b\ge(p+1)H$ suffices to test existence,
+and also to optimize when the continuous optimum is finite. Its exponent
+is polynomial in the original input length. The continuous unboundedness
+test here is on the original system, before imposing the box.
+This proves Corollary~\ref{cor:rational}.
+
+\subsection{Why the integer domain matters}\label{sec:domain}
+
+Even deciding whether $x=t$ has an integer solution for an input scalar
+$t\in[0,2^b]$ requires $\Omega(b)$ worst-case steps in the scalar model
+of \cite{LP}. Fix $b$ and unfold a computation of length $s$ into a tree.
+On each branch every scalar is a rational function of $t$ with numerator
+and denominator of degree at most $2^{O(s)}$, by induction on the
+arithmetic operations. The tree has $2^{O(s)}$ nodes. The real roots of
+all nonzero comparison numerators and denominators therefore partition
+the line into at most $2^{O(s)}$ intervals and singletons, on each of
+which the answer is constant. The $2^b+1$ accepted points of the
+specified interval are isolated. This gives the claim even for rational
+$t$ by restricting the open intervals to rational inputs. The argument
+uses the absence of a floor operation on an input scalar.

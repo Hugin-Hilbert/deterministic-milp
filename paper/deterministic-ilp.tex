@@ -1,0 +1,307 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=24mm,top=25mm,bottom=24mm,headheight=14pt,headsep=7mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,enumitem}
+\usepackage[scaled=.9]{helvet}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{HTML}{143D50}
+\definecolor{link}{HTML}{08695F}
+\usepackage[colorlinks=true,urlcolor=link,linkcolor=link,citecolor=link,
+pdftitle={Deterministic single-exponential time for mixed integer linear programming},
+pdfauthor={},pdfsubject={Gaussian capacity and exact polyhedral intersection queries},
+pdfkeywords={mixed integer linear programming, deterministic algorithms, lattices, covering radius}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Deterministic single-exponential time for mixed integer linear programming}
+\fancyhead[R]{\small\sffamily\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{1.2em}\setlength{\parskip}{2pt}
+\setlength{\emergencystretch}{1.4em}
+\setlist{topsep=3pt,itemsep=2pt}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\E}{\mathbb E}
+\DeclareMathOperator{\vol}{vol}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\sym}{sym}
+\DeclareMathOperator{\poly}{poly}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\begin{document}
+\thispagestyle{plain}
+\begin{center}
+{\LARGE\bfseries\color{ink} Deterministic single-exponential time for\\[3pt]
+mixed integer linear programming\par}
+\vspace{.6em}
+{\small\sffamily\href{https://github.com/Hugin-Hilbert/deterministic-milp}{github.com/Hugin-Hilbert/deterministic-milp}\quad
+\textcolor{ink}{\textperiodcentered}\quad 13 December 2026}
+\end{center}
+
+\begin{abstract}
+We give a deterministic algorithm for rational mixed integer linear
+programming in $2^{O(n)}\poly(L)$ bit operations, where $n$ counts only
+the integer variables and $L$ is the input length. The main step is an
+integer feasibility algorithm for a compact convex set in $[-2^b,2^b]^n$.
+It uses $2^{O(n)}\poly(1+b)$ exact tests of intersection with systems of
+$O(n+1)$ rational inequalities. A single Gaussian energy controls both
+the cost of branching and the effect of changing the metric. A minimax
+argument tests the derivative bounds needed for a covering lemma of
+Letwin, Reis and Rothvoss using only these intersection tests.
+For explicit real data with $m$ constraints, $k$ continuous variables
+and the given box on the integer variables, strongly polynomial linear
+programming then gives exact optimization in
+$2^{O(n)}\poly(m,k,1+b)$ arithmetic and control steps. This bound is
+independent of the gap between objective values.
+\end{abstract}
+
+\section{Introduction}
+
+Suppose a linear program has $n$ integer variables and arbitrarily many
+continuous variables. Fixing the integer variables leaves an ordinary
+linear program. If each integer variable has two possible values, this
+observation gives a deterministic algorithm with $2^n$ calls to linear
+programming. With just $n+1$ values per variable the same count grows
+to $(n+1)^n$. We show that one can retain a single exponential in $n$
+and pay only a polynomial in the logarithm of the size of the integer box.
+
+Letwin, Reis and Rothvoss (LRR) give randomized single-exponential
+algorithms for integer programming with a separation oracle and, in
+particular, for explicit rational integer linear programs
+\cite[Theorem 1.1 and Corollary 1.2]{LRR}. Their first algorithm assigns a Wills functional to
+fibers and estimates a Gaussian integral. Their second algorithm
+maintains a sequence of nested projections. We keep the geometric
+smoothing lemma from the first approach and its method of charging
+metric changes to determinants in the dual lattice. Our deterministic algorithm asks
+whether a convex set meets a specified polyhedron. For a projection of
+an explicit linear program this test costs one continuous linear program
+in the original variables, even when the projection is lower-dimensional.
+
+\subsection{Results}
+
+We use the scalar model of \cite[Theorem 1]{LP}. An input scalar may be
+copied, compared or used in a field operation. The available constants
+are zero and one. Operations on indices and explicit bit strings are
+charged at bit cost. The model provides no rounding instruction on
+arbitrary real inputs.
+
+\begin{theorem}\label{thm:main}
+Let $b$ be a given nonnegative integer. For explicit real data
+$A\in\R^{m\times n}$, $B\in\R^{m\times k}$, $a\in\R^m$, $c\in\R^n$
+and $g\in\R^k$, one can solve
+\[
+ \max\{c^\top x+g^\top y: Ax+By\le a,\quad
+ x\in[-2^b,2^b]^n\cap\Z^n,\quad y\in\R^k\}
+\]
+deterministically in $2^{O(n)}\poly(m,k,1+b)$ arithmetic, comparison
+and control steps. The algorithm returns an optimizer or reports
+infeasibility or unboundedness. It uses $2^{O(n)}\poly(1+b)$ continuous
+linear programs, each on a single copy of the input with $O(n+1)$
+additional inequalities. On rational data of total binary length $L$
+the bit complexity is $2^{O(n)}\poly(L,1+b)$.
+\end{theorem}
+
+The arithmetic bound uses the strongly polynomial LP algorithm
+of OpenAI~\cite{LP}. Thus for $b$ polynomial in $m+n+k$ the number of
+steps is $2^{O(n)}\poly(m,k)$, independent of the precision of the
+coefficients. The dependence on the integer domain is necessary.
+Even the constraint $x=t$ for a real input $t\in[0,2^b]$ requires
+$\Omega(b)$ steps in this model, as shown in Section~\ref{sec:domain}.
+
+\begin{corollary}\label{cor:rational}
+For an explicit rational mixed integer linear program of total input
+length $L$ with $n$ integer variables, feasibility, recovery of a point
+and linear optimization, including detection of unboundedness, take
+$2^{O(n)}\poly(L)$ deterministic bit operations.
+\end{corollary}
+
+The corollary uses a box of polynomial binary length derived from the
+constraints. For this bit bound any polynomial bit-time algorithm for
+rational linear programming suffices.
+
+Both conclusions follow from a convex feasibility result. The oracle
+in this result receives rational halfspaces and returns a single bit.
+It must decide intersection exactly, including equality on the boundary.
+A separation oracle for a general convex set need not supply this operation.
+
+\begin{theorem}[Polyhedral intersection queries]\label{thm:query}
+For a given integer $b\ge0$, let $P\subseteq[-2^b,2^b]^n$
+be compact and convex, possibly empty or
+of lower dimension. Suppose one can query whether $P$ meets a system
+of at most $6n+2$ closed rational linear inequalities. There is a
+deterministic algorithm to decide whether $P\cap\Z^n$ is empty and to
+return a point when one exists. It uses $2^{O(n)}\poly(1+b)$ queries
+and additional bit operations, including writing the queries.
+\end{theorem}
+
+For optimization, impose a lower bound $\theta$ on the objective before
+projecting onto the integer coordinates. Each query is then true up to
+a critical value of $\theta$ obtained by a continuous LP, or always false.
+Since the decision algorithm sees only the answers, we can simulate its
+execution immediately above the unknown optimum. The largest critical
+value recorded on the feasible side is the exact optimum. In particular,
+the algorithm does not need to approximate the gap between competing
+solutions.
+
+\subsection{How to charge a search without sampling}
+
+At a node the algorithm works on the actual section left after imposing
+the integer equations chosen so far. There are two ways to continue.
+Fixing a lattice projection of rank $d$ creates one child per possible
+label. Expanding the metric can make such a projection available later.
+We need a single quantity that bounds the cost of the children and
+changes slowly under a suitable expansion.
+
+For a nonempty compact convex set $C$ define its Gaussian capacity by
+\begin{equation}\label{eq:capacity}
+ W(C)^{-1}=\min_{\mu\in\mathcal P(C)}
+ \iint e^{-\pi\|x-y\|^2}\,d\mu(x)\,d\mu(y),
+\end{equation}
+where $\mathcal P(C)$ is the set of Borel probability measures on $C$.
+This choice assigns weight at least one to every nonempty section,
+including a singleton. It has three useful properties.
+
+\lead{Branching}
+In the projections we select, the Gaussian mass of the lattice of
+labels is at most $2^{O(d)}$. Mixing one minimizing measure from each
+nonempty section bounds the sum of the children's capacities by
+$2^{O(d)}W(C)$. A packing argument gives the same bound on the work
+needed to find the labels, up to polynomial factors.
+
+\lead{Metric changes}
+The directional derivative of $\log W$ is represented by a second
+moment matrix $M$ under a law on pairs of points of $C$. A uniform
+quadratic error bound allows a finite step even though the minimizing
+measure can change. The algorithm stretches only when the increase
+of $\log W$ is smaller than the gain in the determinant potential
+of \cite[Section 2.7]{LRR}.
+
+\lead{Deciding which step to take}
+Neither the minimizing measure nor $M$ is available to the algorithm.
+Conditioning the pair on a noisy midpoint produces a map from a Gaussian
+space into $C$ whose mean derivative is proportional to $M$.
+We quantize its input while controlling derivative second moments in
+every direction. The resulting finite test either certifies the
+hypotheses of the geometric argument or returns a matrix that gives
+a stretch with small capacity increase for every compatible $M$.
+
+The important computational point is where to impose the quadratic
+constraint on the derivatives. We represent it by a positive
+semidefinite block matrix and put its test matrix on the minimizing
+side of a bilinear game. On the maximizing side, the table entries can
+then range independently over $C$. Each entry requires only linear
+optimization to a prescribed additive tolerance, which we implement
+by intersection queries. The ellipsoid method operates on the test
+matrices, whose domain has a known relative inner radius even if $C$
+is a single point.
+
+\lead{Organization}
+Section~\ref{sec:capacity} proves the capacity estimates.
+Section~\ref{sec:search} gives the decision procedure and its cost.
+Section~\ref{sec:lp} recovers a point and proves the optimization and
+bit bounds. Appendix~\ref{sec:table} gives the finite derivative test.
+Appendix~\ref{sec:lattice} constructs the lattice projections and proves
+the counting estimate needed for enumeration.
+
+\subsection{Notation}
+The norm $\|\cdot\|$ is Euclidean on vectors and the corresponding
+operator norm on matrices. We write $B_2^d$ for the closed Euclidean
+unit ball and use natural logarithms unless a base is specified.
+All subspaces carry their induced Euclidean metrics. Write $P_H$ for
+orthogonal projection, $D^*$ for the dual in the span of a lattice $D$,
+and $\det D$ for its covolume. Put
+\[
+ \tau(D)=\min_{0\ne N\subseteq D}(\det N)^{1/\rank N},
+ \qquad \tau(0)=+\infty,\qquad \det(0)=1 .
+\]
+The minimum ranges over sublattices and exists by discreteness of exterior
+powers. A lattice subspace is spanned by lattice vectors. A sublattice is
+primitive if it contains all lattice vectors in its span. For a lattice
+subspace $E$ of $D$ we use the identities
+\[
+ (P_{E^\perp}D)^*=D^*\cap E^\perp,\quad
+ (D\cap E)^*=P_E D^*,\quad
+ \det D=\det(D\cap E)\det(P_{E^\perp}D).
+\]
+Here $E^\perp$ is taken in the span of $D$. These follow by extending a
+basis of $D\cap E$ to a basis of $D$. We refer to $P_{E^\perp}D$ as
+a discrete orthogonal quotient.
+We write $\mu(\Lambda,B)$ for the least $s\ge0$ with $\Lambda+sB$
+equal to the ambient space, or infinity when there is no such $s$.
+For a matrix $A$ let $\sym A=(A+A^\top)/2$. The letter $G$ denotes a
+standard Gaussian in the space in use.
+
+\input{capacity}
+\input{search}
+\input{lp}
+\appendix
+\input{table}
+\input{lattice}
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Development of the result}
+\section*{Development of the result}
+
+Our work began with the covering radius of the cube in fixed coordinates.
+On 29 November 2026, before the public release of GPT-6.3 Astra on
+11 December~\cite{Astra}, we recorded the estimate
+\[
+       \mu(\Lambda,[-1,1]^n)=O(\sqrt{\log\log n})
+       \qquad (n\to\infty)
+\]
+for stable unimodular lattices $\Lambda$. Here stability means that
+every nonzero sublattice has covolume at least one. That argument used
+the subgaussian rounding theorem of Letwin, Reis and Rothvoss from
+October~\cite[Theorem 1.6]{Lift}. Their December paper proves a
+dimension-independent bound for the cube as part of a more general
+covering theorem~\cite[Theorem 1.3]{LRR}.
+
+When we first read their December manuscript, we had not obtained a
+single-exponential algorithm for general integer programming.
+The deterministic algorithm presented here was developed subsequently.
+It uses their smoothing lemma~\cite[Lemma 4.3]{LRR} for a positive
+decision and adapts their determinant accounting
+\cite[Sections 2.7--2.8]{LRR}. The earlier estimate for the cube plays no role in the
+proof of the algorithm.
+
+\lead{AI assistance}
+OpenAI models assisted with developing the arguments, writing the
+manuscript and preparing the computational checks. The checks test
+individual identities and finite instances. They do not constitute a
+formal verification of the theorems.
+
+\begin{thebibliography}{LRR26b}
+\raggedright
+\bibitem[LRR26a]{Lift}
+B.~Letwin, V.~Reis and T.~Rothvoss.
+\href{https://arxiv.org/abs/2610.29238v2}{\emph{Strongly log-concave measures and lattices}}.
+arXiv:2610.29238v2, 23 October 2026.
+
+\bibitem[LRR26b]{LRR}
+B.~Letwin, V.~Reis and T.~Rothvoss.
+\href{https://github.com/btletwin/ip/blob/da2eda07b9e1aa1b700fc75df69d88f107faf7a5/integer-programming-pdflatex.pdf}{\emph{Integer programming in single-exponential time}}.
+Preprint, 12 December 2026, revision \texttt{da2eda0}.
+
+\bibitem[MV13]{MV}
+D.~Micciancio and P.~Voulgaris.
+\href{https://doi.org/10.1137/100811970}{\emph{A deterministic single exponential time algorithm for most lattice
+problems based on Voronoi cell computations}}.
+SIAM Journal on Computing 42 (2013), 1364--1391.
+We use the numbering of the
+\href{https://cseweb.ucsd.edu/~pvoulgar/files/voronoi.pdf}{extended abstract}.
+
+\bibitem[OAI26a]{LP}
+OpenAI.
+\href{https://github.com/openai/math/blob/92b516ef8e2abf66c3db7aa31438d3010bc7956f/preprints/Strongly-polynomial-linear-programming-November-24-2026/paper.pdf}{\emph{Strongly polynomial linear programming}}.
+Preprint, 24 November 2026, revision \texttt{92b516e}.
+
+\bibitem[OAI26b]{Astra}
+OpenAI.
+\href{https://help.openai.com/en/articles/6825453-chatgpt-release-notes}{\emph{ChatGPT release notes}}.
+Entry for GPT-6.3 Astra, 11 December 2026.
+\end{thebibliography}
+\end{document}

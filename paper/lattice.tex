@@ -1,0 +1,297 @@
+\section{A deterministic lattice filter}\label{sec:lattice}
+
+The search needs a subspace that controls both the projected lattice
+and the dual of the section. We give a deterministic implementation
+of the block selection in \cite[Lemma 2.2]{LRR}. We write
+$\operatorname{nd}(\Gamma)=(\det\Gamma)^{1/\rank\Gamma}$ for the normalized
+determinant of a nonzero lattice.
+
+\begin{lemma}\label{lem:filter}
+Let $D$ be a rational lattice of rank $m$ with a rational positive definite
+Gram matrix, and let $b>0$ be rational. In $2^{O(m)}\poly(L)$ deterministic
+bit operations, where $L$ is the input length including the metric and $b$,
+one can find a lattice subspace $W$ with a basis of polynomial bit length
+such that, for $N=D\cap W$,
+\[
+   \tau(P_{W^\perp}D)\ge b,\qquad \tau(N^*)\ge (C_1b)^{-1},
+   \qquad C_1=2^{36}.
+\]
+Both the zero and the full subspace are allowed.
+\end{lemma}
+
+Our main task is to find a nonzero section all of whose discrete
+orthogonal quotients have small normalized determinant. We adapt the
+Gaussian variational argument of Letwin, Reis and Rothvoss
+\cite[Section 3, especially (3.5) and Lemma 3.4]{Lift}.
+A fixed finite list of vectors lets us raise a penalized log mass
+by rational updates. When the updates stop, the covariance bound on
+this list extends to the full discrete Gaussian. The same argument
+will give \eqref{eq:ball} without appealing to a covering theorem.
+
+\subsection{A section from a finite list}
+
+\lead{Enumeration}
+In standard Euclidean coordinates we can list the points of
+a rational lattice coset in a ball with rational center and rational squared radius
+in time $2^{O(m)}(1+\#\text{output})\poly(L)$.
+Use the exact Euclidean closest vector algorithm
+\cite[Corollary 3.3]{MV} to test intersection after clearing denominators.
+Split each nonempty coset into the $2^m$ classes modulo twice its
+difference lattice. Once a lower bound on the shortest nonzero length
+exceeds the diameter, return the closest point in each nonempty class.
+A positive initial bound with polynomial bit length follows from the
+inverse basis norm, and doubles at every step. Thus the depth is
+polynomial. Representatives use the original basis and residues modulo
+powers of two. Each level has at most as many nonempty classes as output
+points.
+
+\begin{lemma}\label{lem:filter-table}
+Let $\Lambda$ be a full lattice in $\R^m$, $m>0$. Suppose $0<R\le 2^9\sqrt m$,
+and
+\[
+ |\Lambda\cap R B_2^m|\ge 2^{8m},\qquad
+ |\mathcal L|\le 2^{17m},\qquad \mathcal L=\Lambda\cap 16R B_2^m .
+\]
+There is a nonzero primitive section $S$ such that every discrete
+orthogonal quotient $P S$ of positive rank $j$ has
+$(\det P S)^{1/j}\le 2^{14}$. For rational input, including $R^2$,
+the section can be found in $2^{O(m)}\poly(L)$ deterministic bit operations.
+\end{lemma}
+\begin{proof}
+Start with $E=\R^m$ and $B=(m/R^2) I$. At each stage let $S=\Lambda\cap E$,
+let $B_E$ denote the compression to $E$, and set $A=B_E^{-1}$ on $E$.
+The algorithm changes the precision matrix $B$ and can reduce $E$,
+but never enlarges $\mathcal L$. Put
+\[
+ Z_0=\sum_{x\in\mathcal L\cap E} e^{-\pi x^\top Bx},\qquad
+ V_0=\frac1{Z_0}\sum_{x\in\mathcal L\cap E}xx^\top e^{-\pi x^\top Bx},
+ \qquad \Psi=\log Z_0-2^{-20}\tr A .
+\]
+Initially $Z_0\ge 2^{8m}e^{-\pi m}$ and $\tr A=R^2\le2^{18}m$, so
+$\Psi\ge (8\log 2-\pi-1/4)m>2m$.
+
+\lead{Compressing the space}
+Begin each iteration by replacing $E$ by the
+span of the points in $\mathcal L\cap E$ with $x^\top Bx\le50m$.
+By eigenvalue interlacing the trace of the compressed inverse cannot
+increase. The loss in $\log Z_0$ is at most $2^{17m}e^{-50\pi m}$,
+since the remaining sum is at least one. Loss occurs only on a rank drop,
+so all such losses together are less than one. The updates below increase
+$\Psi$. In particular $E$ cannot reach zero, where $\Psi=0$.
+
+Write $q=\dim E$. Take $q$ independent retained points as columns of $X$.
+Then $\tr(X^\top B X)\le50mq$, so $\|B_E\|\le50mq/\sigma_{\min}(X)^2$.
+This gives a common upper bound $T\ge1$ since the table is finite.
+For rational input let $h$ be a common denominator of a basis of
+$\Lambda$. The column volume of $X$ is at least $h^{-q}$ by a nonzero
+minor, and $\|X\|\le16R\sqrt q$. Thus
+$\sigma_{\min}(X)\ge h^{-q}(16R\sqrt q)^{1-q}$, and one can take
+a power of two $T$ with $\log T=\poly(L)$ uniformly over $q$.
+
+\lead{Testing and updating the precision}
+In $E$ take $V_0\preceq\widehat V\preceq V_0+2^{-28}T^{-2} I$.
+In the existence proof one can use $\widehat V=V_0$.
+If $\widehat V\succeq 2^{-26}A^2$, return $S$. This gives
+$V_0\succeq2^{-27}A^2$ since $A\succeq T^{-1}I$. Otherwise take a
+violating direction $v\in E$ and put
+\[
+ H=\frac{vv^\top}{v^\top Av},\qquad
+ \delta=\tr A-\tr(B_E+H)^{-1}
+       =\frac{\|Av\|^2}{2v^\top A v}\ge\frac1{2T}.
+\]
+The identity follows by the rank-one inverse formula. The failed test
+gives $v^\top V_0v<2^{-26}\|Av\|^2$. Applying Jensen's inequality with
+the current probability weights on $\mathcal L\cap E$ gives
+\[
+ \log\frac{Z_0(B+H)}{Z_0(B)}
+ \ge-\pi\tr(HV_0)\ge-2\pi\,2^{-26}\delta .
+\]
+Thus the gain in $\Psi$ is at least $2^{-21}\delta$.
+
+For the bit algorithm round the symmetric entries of $H$ to a common
+dyadic mesh $u$ and add $mu I$, obtaining
+$H\preceq\widetilde H\preceq H+2mu I$. Choose $u$ with
+$2\pi m u(16R)^2\le2^{-24}/T$. The possible extra loss in
+$\log Z_0$ is absorbed by the gain, and the trace term only improves.
+Replace $B$ by $B+\widetilde H$ and return to compression. The
+existence argument uses $H$ itself. At fixed rank, $\det B_E$
+at least doubles at each update since
+$\det(B_E+H)=2\det B_E$ by the determinant lemma. Before an
+update the eigenvalues lie in $[2^{-18},T]$, and just afterwards
+the largest is at most $3T$ since $\|H\|\le T$ and we can impose
+$2mu\le1$. There are $O(m\log(2T))$ updates at each rank.
+
+\lead{Arithmetic}
+Choose the mesh once, with polynomial bit length. In ambient coordinates
+$A$, extended by zero, is $X(X^\top BX)^{-1}X^\top$. Matrix tests
+can be pulled back to this rational basis and a violation found by
+symmetric elimination. All entries of the table, $B$ and these inverses
+have polynomial bit length, as $B$ only accumulates rounded increments.
+To compute $\widehat V$, keep the weight at zero equal to one and use
+nonnegative dyadic weights with a common denominator and absolute error
+at most $\epsilon=2^{-100m-100}T^{-2}$. The exact and approximate
+normalizers are at least one. The normalized weights differ in $\ell_1$
+by at most $2|\mathcal L|\epsilon$, so the operator error in $V_0$
+is bounded by $2|\mathcal L|\epsilon(16R)^2\le 2^{-29}T^{-2}$.
+Add $2^{-29}T^{-2}I$ to the approximation.
+Negligible weights can be truncated by comparing $x^\top Bx$ to
+$100m+100+2\log_2 T$. For all others, Taylor approximation on a
+polynomially bounded interval uses polynomial bit complexity.
+The common denominator for the weights and the common denominator $h$
+for the points keep the sum lengths polynomial. Compute the primitive
+section from the original basis by integer normal forms. These operations
+and the enumeration have the stated cost.
+
+\lead{All quotients at termination}
+Let $Z$ and $V$ be the mass and normalized second moment for the
+same Gaussian summed over all of $S$. By Poisson summation,
+$Z(B_E/2)\le 2^{q/2}Z(B_E)$. Since $B\succeq(m/R^2)I$, every
+$x\in S\setminus\mathcal L$ has $x^\top Bx>256m$. Hence
+\[
+ Z-Z_0\le e^{-128\pi m}Z(B_E/2)\le Z/2,\qquad
+ V\succeq (Z_0/Z)V_0\succeq 2^{-28}A^2 .
+\]
+
+We use the Gaussian comparison of Regev and Stephens-Davidowitz
+in the form of \cite[Lemmas 3.1--3.3]{Lift}. Put
+$\rho(x)=\sum_{w\in S}\exp(-\pi\|x+w\|_{B_E}^2)$, where
+$\|y\|_{B_E}^2=y^\top B_E y$. For $c\in S/2S$ define
+$u_c(x)=\sum_{w\in c+2S}\exp(-\pi\|x+w\|_{B_E}^2/2)$.
+The sum and difference of two lattice points range bijectively over
+pairs in the same class modulo $2S$. Hence
+$\rho(x)\rho(y)=\langle u(x+y),u(x-y)\rangle$ and
+$\|u(x)\|^2=\rho(x)\rho(0)$. Cauchy--Schwarz gives
+\[
+       \rho(x)^2\rho(y)^2\le\rho(x+y)\rho(x-y)\rho(0)^2 .
+\]
+Taking logarithms and differentiating twice at equality $y=0$ yields
+\[
+ \nabla^2\log\rho(x)\succeq\nabla^2\log\rho(0)
+   =-2\pi B_E+4\pi^2 B_E V B_E ,
+\]
+where the equality follows by termwise differentiation and symmetry.
+The even probability density
+\[
+ f(x)=\frac{\exp(-\pi\|x\|_{B_E}^2)}{\det S\cdot\rho(x)}
+ \quad\text{satisfies}\quad
+ \nabla^2(-\log f)(x)\succeq 4\pi^2 B_E V B_E\succeq c_0 I,
+ \qquad c_0=4\pi^2 2^{-28}.
+\]
+Indeed $\sum_{w\in S} f(x+w)=1/\det S$, so its law is uniform modulo
+$S$. Any discrete rank-$j$ quotient $P$ maps this uniform law to
+the uniform law modulo $PS$. Write $f_P$ for the marginal. The even
+log-concave function $f(x)e^{c_0\|Px\|^2/2}$ has even log-concave
+marginal $f_P(z)e^{c_0\|z\|^2/2}$ by Pr\'ekopa's theorem. Thus
+$f_P(z)\le f_P(0)e^{-c_0\|z\|^2/2}$. Integration and periodization give
+\[
+ (c_0/(2\pi))^{j/2}\le f_P(0)\le 1/\det(PS) .
+\]
+The Gaussian bound gives continuity of the periodization. It follows
+that $\operatorname{nd}(PS)\le\sqrt{2\pi/c_0}\le2^{14}$, as claimed.
+\end{proof}
+
+\subsection{Counting and selecting a subspace}
+
+\lead{Finding the table}
+If $N(r)=|\Lambda\cap r B_2^m|$ and $a\ge1$, then
+$N(ar)\le(1+2a)^m N(r)$. Indeed take a maximal subset of the larger
+list separated by distances greater than $r$. Pack radius-$r/2$ balls
+around it and translate each cluster by its center.
+Thus at the first doubling with $N(R)\ge2^{8m}$, starting below the
+threshold, $N(16R)\le65^m N(R/2)\le2^{17m}$.
+
+\begin{corollary}\label{cor:filter-ball}
+For $\tau(\Gamma)\ge c>0$ in dimension $d\ge1$, every translate of
+$\Gamma$ has at most $[A_c(1+j)]^d$ points in $j\sqrt d B_2^d$,
+for every $j\ge0$.
+\end{corollary}
+\begin{proof}
+Put $r_0=2^{-18}c\sqrt d$. If $N(r_0)\ge 2^{8d}$ for $\Lambda=\Gamma$,
+halve the radius until below threshold, then take the first doubling
+back across it, at radius $r\le r_0$. Apply Lemma~\ref{lem:filter-table}
+to $(\sqrt d/r)\Gamma$ at radius $\sqrt d$. Its nonzero section, using
+the identity quotient, pulls back to a sublattice of normalized
+determinant at most $2^{14}r/\sqrt d<c$, a contradiction. In any
+translate use a maximal subset separated by distances greater than $r_0$.
+Its size is at most $(1+2j\sqrt d/r_0)^d$ by packing. Subtracting its
+centers bounds each cluster by $N(r_0)<2^{8d}$.
+\end{proof}
+
+\begin{proof}[Proof of Lemma~\ref{lem:filter}]
+Rank zero is immediate. We first give a subroutine for a nonzero
+rational lattice $\Lambda$ of rank $m$ and normalized determinant $g$.
+It finds a nonzero primitive section whose every positive-rank discrete
+quotient has normalized determinant at most $C_0g$, with $C_0=2^{17}$.
+
+\lead{Scaling}
+By rational $LDL^\top$ factorization of the Gram matrix and
+rounding the square roots of the pivots up to powers of two, pass to
+ordinary Euclidean coordinates with lengths multiplied by factors in
+$[1,2]$. The same bounds hold on quotient norms by minimization over
+the kernel. Scale these coordinates by a power of two so the new
+normalized determinant lies in $[1,2)$. The required comparisons use
+only the squared determinant. Since the intermediate normalized
+determinant is at most $2g$, undoing both changes multiplies quotient
+lengths by at most $2g$.
+
+Double the radius from below the shortest nonzero length until the
+table threshold is reached. At $2^9\sqrt m$ a cube of side
+$2^9$ fits in the ball of half this radius. Some translate contains at
+least $2^{8m}$ lattice points by averaging, and subtracting one point
+places the differences in the original ball. Use the doubling sequence
+ending exactly at $2^9\sqrt m$, starting sufficiently far back by the
+inverse basis bound. Only squared radii need be rational. Enumeration
+takes $2^{O(m)}\poly(L)$ time since the number of doublings is polynomial
+and every list has at most $2^{17m}$ elements.
+Lemma~\ref{lem:filter-table} now gives the asserted section since
+$2^{14}\cdot 2g\le C_0g$.
+
+\lead{Unit test}
+Put $\beta=1/(2C_0)$. For an input lattice $D$ we either return a
+nonzero primitive section of normalized determinant below $1/2$ or
+certify $\tau(D)\ge\beta$. Start with $F=D^*$. While $F\ne0$,
+if $\operatorname{nd}(F)>2$, return $F^*$. This is a primitive section
+of $D$ since $F$ is a discrete orthogonal quotient of $D^*$.
+Otherwise find the section $M\subseteq F$ just constructed and
+replace $F$ by $F'=P_{U^\perp}F$, where $U=\operatorname{span}M$.
+
+If we reach zero, argue backwards. Every nonzero discrete quotient
+of $M$ has normalized determinant at most $2C_0$, hence
+$\tau(M^*)\ge\beta$ by duality and saturation. For any sublattice
+$H\subseteq F^*$,
+\[
+ H\cap U^\perp\subseteq (F')^*,\qquad P_UH\subseteq M^*,\qquad
+ \det H\ge \det(H\cap U^\perp)\det(P_UH).
+\]
+The last inequality follows by projecting the quotient by the kernel
+onto $U$. Since the two ranks add to $\rank H$, the bound
+$\tau((F')^*)\ge\beta$ implies $\tau(F^*)\ge\beta$.
+
+\lead{Selecting the subspace}
+Use the two moves of \cite[Lemma 2.2]{LRR}. Start at $W=0$, put
+$t=b/\beta$ and maintain $N=D\cap W$. Run the unit test on
+$(P_{W^\perp}D)/t$ and on $t N^*$, skipping zero spaces.
+If the first test returns a small section $H$, add its span to $W$.
+If the second does, replace $W$ by $W\cap(\operatorname{span} H)^\perp$.
+Restart after each change. In either move the ratio between the new and
+old values of $\det N/t^{\dim W}$ equals $\det H<2^{-\rank H}$.
+Indeed the added quotient is $tH$ in the first move, and the removed
+quotient is dual to $H/t$ in the second.
+When both tests certify the lower bound, the two desired constants
+are $\beta t=b$ and $\beta/t=1/(C_1 b)$.
+
+\lead{Bit lengths across iterations}
+All sublattices of a fixed input lattice have covolume
+at least $2^{-\poly(L)}$ by the smallest singular values of the
+exterior powers of its basis map. This bounds the number of changes
+by a polynomial. The outer primitive sections have
+$\det N\le\max(1,t)^m$, and each cumulative section in the unit test
+has determinant at most $(2C_0)^m$ in that test's starting dual lattice.
+These bounds and the same exterior power estimates bound all integer
+maximal minors in the corresponding initial bases by $2^{\poly(L)}$.
+Ratios of minors recover each span, so primitive bases can be rebuilt
+by integer normal forms at polynomial bit length. Projection and duality
+are rational Gram matrix operations. Reconstructing from the initial
+basis at each of these two levels keeps the depth of bit bounds fixed.
+This proves the claimed time bound.
+\end{proof}

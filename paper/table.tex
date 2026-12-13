@@ -1,0 +1,344 @@
+\section{Finite separation of Gaussian maps}\label{sec:table}
+
+The search in Section~\ref{sec:search} needs a map with large mean
+derivative on each $W_j$, or a direction in which stretching is inexpensive.
+Lemma~\ref{lem:map} relates these two tasks through \eqref{eq:witness}.
+Neither $M$ nor its witnessing map is given to the algorithm.
+
+\begin{lemma}\label{lem:table}
+Let $b\ge0$ be an integer and $C\subseteq[-2^b,2^b]^n$ a nonempty
+compact convex set, possibly of lower dimension. Access $C$ by asking whether it meets a rational
+polyhedron given by at most $2n+1$ inequalities. Let $(W_j,\delta_j)$ be
+a nonempty finite list of nonzero rational subspaces and rational numbers
+$0<\delta_j\le1$. Write $\delta_*=\min_j\delta_j$ and let $L_0$ count
+the bits of this list. With
+\[
+       2^{O(n)}\poly(b,L_0,1/\delta_*)
+\]
+bit operations and Boolean queries, a deterministic algorithm can
+establish one of the following alternatives.
+\begin{enumerate}
+\item The algorithm certifies the existence of a finite table defining a bounded smooth map
+$h\colon\R^n\to C$ by \eqref{eq:table-map}, with
+\[
+ \E\|D_vh(G)\|^2\le36\|v\|^2\quad(v\in\R^n),\qquad
+ \langle v,\E Dh(G)v\rangle\ge 2^{-21}\delta_j\|v\|^2
+       \quad(v\in W_j,\ \text{all }j).
+\]
+\item The algorithm returns rational matrices $Q_j\succeq0$ with image in $W_j$ such that
+\[
+ \sum_j\tr Q_j=1,\qquad
+ \sum_j\frac{\tr(Q_j M)}{\delta_j}\le\frac1{10}
+\]
+simultaneously for every $M\succeq0$ admitting a map as in
+\eqref{eq:witness}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first show that a finite table can preserve the mean derivative of
+any witness up to a fixed factor and a small additive error. The key is
+to bound the second moment in every direction without a factor of $n$.
+We then express both derivative requirements as affine matrix tests.
+For any fixed combination of tests, each table entry can be optimized
+independently over $C$. This will let us use Boolean queries even when
+$C$ has empty interior.
+
+Write $\|\cdot\|_2$ for the Gaussian $L^2$ norm of scalar or vector
+functions. We also allow bounded maps with weak derivatives in Gaussian
+$L^2$, since the proof will truncate the range of a smooth witness.
+
+\lead{A one-dimensional quantizer}
+For $z\in\Z$ put $q_z(g)=(1-|g-z|)_+$,
+$p_z=\E q_z(G)$ and $m_z=\E[Gq_z(G)]/p_z$. The functions $q_z$ sum to
+one and $\sum_z zq_z(g)=g$. For $z\ge2$ we have $m_z\ge z-1\ge z/2$.
+Integrating on $[1/2,1]$ gives $m_1\ge1/40$. When the input is $g$,
+rounding to $z$ with probability $q_z(g)$ is unbiased. In the reverse
+direction the conditional means $m_z$ need not be linear in $z$.
+We mix the two signs of each nonzero label to make these means exactly
+linear. Put $\kappa=1/64$ and set
+\[
+ r_0=q_0,\qquad
+ r_z=\tfrac12(1+\kappa z/m_z)q_z+\tfrac12(1-\kappa z/m_z)q_{-z}
+ \quad (z\ne0).
+\]
+By symmetry these are nonnegative, sum to one, and satisfy
+$\E r_z(G)=p_z$, $\E[G r_z(G)]=\kappa zp_z$. Put
+\[
+ Uu(z)=\E[u(G)q_z(G)]/p_z,\qquad
+ Vb(g)=\sum_z r_z(g)b(z),\qquad A=P_\rho VU,\quad \rho=1/2 .
+\]
+Here $P_\rho$ is the Gaussian averaging operator of
+Section~\ref{sec:capacity}. Each operator averages with probability
+weights and preserves means for the respective Gaussian and discrete
+laws. Thus each is an $L^2$ contraction. On centered inputs $A$ has
+norm at most $\rho$ by the Hermite expansion of $P_\rho$. Moreover
+\[
+ \E[G Au(G)]=\rho\kappa\sum_z z p_z Uu(z)
+            =\rho\kappa\E[G u(G)] .
+\]
+The first equality uses the first Hermite coefficient of $P_\rho VUu$.
+The second uses the unbiased rounding identity. Acting independently in
+the $n$ coordinates preserves this factor on each linear coefficient
+because the other coordinates preserve means. Hence for
+$f^\flat=A^{\otimes n}f$, Gaussian integration by parts gives
+$\E Df^\flat=\rho\kappa\E Df$.
+
+\lead{Controlling all directions}
+Write $B=\partial A-\rho\kappa A\partial$. The preceding identity implies
+that $Bu$ is centered for every $u$, and $B$ kills constants.
+Since $\|\partial P_\rho\|_{2\to2}=\sup_{\ell\ge1}\sqrt{\ell}\rho^\ell
+\le1$, subtracting the mean and using the Gaussian Poincar\'e inequality
+gives $\|Bu\|_2\le2\|\partial u\|_2$.
+
+Group the Hermite terms of $f$ as $\sum_{J\subseteq[n]} f_J$ according
+to the set of coordinates of positive degree. Let $T_i$ act by $B$ in
+coordinate $i$ and by $A$ elsewhere. Then $T_i f_J=0$ for $i\notin J$.
+For $i\in J$ the output stays centered in every coordinate of $J$, so
+outputs from distinct sets $J$ are orthogonal. In the $|J|-1$ active
+coordinates other than $i$ we gain the contraction by $\rho$, giving
+$\|T_i f_J\|_2\le 2\rho^{|J|-1}\|\partial_i f_J\|_2$. The difference
+$D_vf^\flat-\rho\kappa A^{\otimes n}D_vf$ equals $\sum_i v_iT_i f$.
+Cauchy--Schwarz within each $J$ gives
+\[
+ \|D_vf^\flat-\rho\kappa A^{\otimes n}D_v f\|_2^2
+ \le\sum_{J\ne\varnothing}4|J|\rho^{2(|J|-1)}
+                      \sum_{i\in J}v_i^2\|\partial_i f_J\|_2^2
+ \le4\|v\|^2 .
+\]
+For the last inequality use $k\rho^{2(k-1)}\le 1$ for $k\ge1$. For
+fixed $i$, the other coordinates keep the nonzero $\partial_i f_J$
+orthogonal, so the sum of their squared norms is $\|\partial_i f\|_2^2$,
+at most one by \eqref{eq:witness}. Finite Hermite sums suffice by convergence
+in the first Gaussian Sobolev norm. We obtain $\|D_v f^\flat\|_2\le3\|v\|$.
+
+\lead{A finite table}
+Set $\eta=2^{-18}$, $\epsilon=\eta\delta_*/100$, $R=16n/\epsilon$, and
+$N=100(n+\lceil\log_2(1/\epsilon)\rceil)$. Let
+$Z_N=\{z\in\Z^n:\|z\|^2\le N\}$ and $m=|Z_N|$.
+We have $m\le e^N(\sum_{z\in\Z}e^{-z^2})^n$. Enumerating prefixes that
+can be completed by zeros therefore takes $2^{O(N)}$ operations.
+A table $X=(a,(x_z)_{z\in Z_N})$ with arbitrary entries in $C$
+represents the smooth map
+\begin{equation}\label{eq:table-map}
+ h(g)=a+\sum_{z\in Z_N}(x_z-a)\phi_z(g),\qquad
+                  \phi_z(g)=\prod_{i=1}^n(P_\rho r_{z_i})(g_i).
+\end{equation}
+The missing weight belongs to $a$, so $h$ takes values in $C$.
+
+To keep the number of entries independent of the box exponent $b$,
+we first truncate the range of a witness $f$. Let $a=\E f(G)$ and
+project $f$ onto the closed ball of radius $R/2$ about $a$. This moves each point
+along a segment in $C$. The resulting $f_0$ still satisfies the derivative
+second moment bound by nonexpansiveness. Since $\E\|f-a\|^2\le n$ by
+Poincar\'e, the derivative can change only on a set of probability at
+most $4n/R^2$, up to null sets. Cauchy--Schwarz in each direction yields
+$\|\E Df_0-\E Df\|\le4\sqrt n/R\le\epsilon/4$, with the operator norm
+on matrices.
+
+Take $x_z=(U^{\otimes n}f_0)(z)$, whose distance from $a$ is at most
+$R/2$, and replace entries outside $Z_N$ by $a$. Under the product
+law of $(p_z)$ this changes the table by at most $\epsilon/2$ in $L^2$.
+Indeed, the vector of labels generated by the $q_z$ differs from $G$
+by at most $\sqrt n$ in Euclidean norm. Since $\E e^{\|G\|^2/4}=2^{n/2}$,
+\[
+ \Pr(\|G\|>\sqrt N-\sqrt n)\le2^{n/2}e^{-(\sqrt N-\sqrt n)^2/4}
+ \le\epsilon^2/R^2 .
+\]
+By contraction of $V^{\otimes n}$ and
+$\|D_vP_\rho\|_{2\to2}\le1$ for unit $v$ by rotation, the same error
+bound holds for $\|D_v h-D_v(f_0)^\flat\|_2$. Combining the two errors
+with $\E D(f_0)^\flat=\rho\kappa\E Df_0$ and $\rho\kappa/16=2^{-11}$ gives
+\begin{equation}\label{eq:ideal-table}
+ \|D_v h\|_2\le4\|v\|,\qquad
+        \sym\E Dh\succeq 2^{-11}M-\epsilon I .
+\end{equation}
+Clipping and the radius $R$ were used only to produce this particular
+witness. In the search the table domain is the Cartesian product $C^{m+1}$.
+Leaving the entries independent will let us query one copy of $C$ at a time.
+
+\lead{Rational approximations to the derivative moments}
+By Gaussian integration by parts, the $i$th column of $\E Dh(G)$ is
+$\rho\kappa\sum_{z\in Z_N} z_i(x_z-a)\prod_j p_{z_j}$. Define
+\[
+ \mathcal G_{(i,z),(j,w)}=\E[\partial_i\phi_z(G)\partial_j\phi_w(G)],
+ \qquad (L_Xv)_{i,z}=v_i(x_z-a).
+\]
+Set $D_0=2^{b+1}n$ so that every difference $x_z-a$ has length
+at most $D_0$. Then $\E[Dh^\top Dh]=L_X^\top(\mathcal G\otimes I_n)L_X$
+and $\|L_X\|^2\le mD_0^2$. Each Gram entry factors over the $n$ coordinates.
+For $s,t\in\{0,1\}$ the factors have the form
+\[
+ \E[(P_\rho r_u)^{(s)}(G)(P_\rho r_w)^{(t)}(G)]
+ =\rho^{s+t}\E[r_u^{(s)}(G_1)r_w^{(t)}(G_2)],
+\]
+where $G_1,G_2$ are standard normals of correlation $\rho^2$ and first
+derivatives on the right are weak derivatives. This follows by using
+independent smoothing noises with the same $G$. The integrals involve
+polynomials of degree at most two times Gaussian densities on unit
+intervals or rectangles, with endpoints of magnitude at most
+$\sqrt N+1$. Since the Gaussian exponents are $O(N)$ there, a Taylor
+polynomial of degree $O(N+p)$ suffices for absolute error $2^{-p}$
+in each integral. The polynomial integrates term by term using
+$\poly(N,p)$ bit operations. Square roots and geometrically convergent
+arctangent series for $\pi$ give the normalizing constants. The divisions in
+$r_z$ need only polynomially many guard bits since $p_z\ge e^{-O(N)}$
+and $|m_z|\ge1/40$ for $z\ne0$ in use.
+
+Put $\xi=\epsilon^2/(mD_0^2)$. Approximate $\mathcal G$ symmetrically
+to entrywise error $\xi/(4nm)$ and add $(\xi/2)I$. This gives a rational
+positive definite $\widehat{\mathcal G}$ with
+$0\preceq\widehat{\mathcal G}-\mathcal G\preceq\xi I$. Approximate the
+scalar coefficients of $x_z-a$ in the column formula to
+$\epsilon/(2nmD_0)$, obtaining a rational linear map $\widehat E(X)$
+within $\epsilon$ of $\E Dh$ in operator norm. All coefficient
+precisions require only $\poly(N,b)$ bits.
+
+\lead{A matrix test for the second moment}
+The first derivative moment is linear in $X$. The second is quadratic,
+which couples different table entries. A Schur complement lets us impose
+its bound with a matrix that is affine in $X$.
+Write $H=\widehat{\mathcal G}\otimes I_n$ and choose a rational
+$K\ge\max(1,\|H\|)$, for instance one plus the largest absolute row sum.
+Use the affine symmetric matrix
+\[
+       S(X)=8K\begin{pmatrix}25I_n&L_X^\top\\ L_X&H^{-1}\end{pmatrix}.
+\]
+If $S(X)\succeq0$, the Schur complement implies
+$\E[Dh^\top Dh]\preceq25I_n$. Conversely the witness
+\eqref{eq:ideal-table} satisfies $L_X^\top H L_X\preceq17 I_n$
+since the upward error is at most $\epsilon^2 I_n$. For this witness
+$S(X)\succeq I$. Indeed in the quadratic form before scaling, bound
+the cross term below by
+$-\tfrac54 u^\top L_X^\top H L_X u-\tfrac45 v^\top H^{-1}v$.
+The remaining diagonal terms dominate $3\|u\|^2+\|v\|^2/(5K)$.
+The same slack holds for every constant table.
+
+\lead{A simultaneous test by minimax}
+Let $\mathcal Y$ be the set of tuples $Y=((Q_j)_j,Z)$ of positive
+semidefinite matrices, $Q_j$ supported on $W_j$ and $Z$ of the size
+of $S$, with $\tr Z+\sum_j\tr Q_j=1$. Define
+\[
+ \ell(Y,X)=\tr(Z S(X))+
+        \sum_j\delta_j^{-1}\tr\big(Q_j\sym\widehat E(X)\big),
+ \qquad F(Y)=\max_{X\in C^{m+1}}\ell(Y,X).
+\]
+We seek $Y\in\mathcal Y$ with $F(Y)\le\eta$. We allow the search
+to return $Y$ with $F(Y)<2\eta$ or establish that
+$\min_{Y\in\mathcal Y} F(Y)>\eta/2$. We first verify that either outcome
+suffices.
+
+If we find $Y$ with $F(Y)<2\eta$, the constant table gives
+$\tr Z<2\eta$. For each admissible $M$, \eqref{eq:ideal-table} gives a
+table with $\sym\widehat E(X)\succeq 2^{-11}M-2\epsilon I$ and
+$S(X)\succeq I$. Evaluating the same $Y$ on this table gives
+\[
+       2^{-11}\sum_j\frac{\tr(Q_j M)}{\delta_j}
+                     \le 2\eta+2\epsilon/\delta_* .
+\]
+Dividing the $Q_j$ by $1-\tr Z$ gives the second alternative since
+$2^{11}(2\eta+2\epsilon/\delta_*)/(1-2\eta)<1/10$.
+
+If $\min_{Y\in\mathcal Y}F(Y)>\eta/2$, apply the minimax theorem.
+The two domains are compact and convex, and the payoff is affine in each
+argument. Thus there is a single table with $\ell(Y,X)\ge\eta/2$ for
+all $Y$. Rank-one tests
+in $Z$ imply $S(X)\succeq0$, and rank-one tests in each $Q_j$ give
+\[
+ P_{W_j}\sym\widehat E(X)P_{W_j}\succeq(\eta/2)\delta_j P_{W_j}.
+\]
+The mean approximation error is at most $\epsilon\le\eta\delta_j/100$.
+This proves the first alternative since $\eta/8=2^{-21}$. In particular,
+the existence of one table for all $j$ suffices, even though its entries
+may be irrational.
+
+\lead{Obtaining rational cuts from Boolean queries}
+Let $D=m+N+b+L_0$. All dimensions and coefficient bit lengths
+of the affine matrix maps are polynomial in $D$,
+including the inverse of $H$ by minor bounds. From their coefficients
+and the bound $2^b$ we can compute a power of two $B\ge1$ with
+$\log B=\poly(D)$ bounding $|\ell|$ and the Lipschitz constants in
+both variables on $\mathcal Y$ and the full box for the table entries.
+Use the product Euclidean norm on table entries and the product
+Frobenius norm on matrix tuples.
+
+Fix a rational $Y\in\mathcal Y$ and index the entries of $X$ by
+$x^{(0)}=a,x^{(1)},\ldots,x^{(m)}$. Affinity and the product domain give
+\[
+ \ell(Y,X)=\ell_0+\sum_{i=0}^m u_i^\top x^{(i)},\qquad
+ F(Y)=\ell_0+\sum_{i=0}^m\max_{x\in C} u_i^\top x .
+\]
+Set $\rho_0=\eta/(100(m+1)B)$. For each $i$ bisect the interval with
+endpoints $\pm 2^b\|u_i\|_1$ to find a feasible lower bound $a_i$
+within $\rho_0$ of the corresponding maximum. For the trial value $t$,
+the query is whether $C$ meets $u_i^\top x\ge t$.
+Next bisect the box $[-2^b,2^b]^n$ coordinate by coordinate,
+retaining a closed half that meets $C\cap\{x:u_i^\top x\ge a_i\}$
+after every split. Stop when all sides are at most $\rho_0/n$.
+Each query uses one halfspace and a box, hence at most $2n+1$ rows
+on one copy of $C$. Record the box center $\tilde x^{(i)}$, which need
+not belong to $C$.
+
+The product of the final boxes contains a table $X\in C^{m+1}$ with
+$\ell(Y,X)\ge F(Y)-(m+1)\rho_0\ge F(Y)-\eta/100$. The recorded
+centers form a rational table $\tilde X$ at distance at most
+$\sqrt{m+1}\,\rho_0$ from $X$. Thus for every $Y'\in\mathcal Y$,
+\[
+ |\ell(Y',X)-\ell(Y',\tilde X)|\le\eta/100 .
+\]
+If $\ell(Y,\tilde X)<3\eta/2$, then $F(Y)\le\ell(Y,\tilde X)+\eta/50<2\eta$,
+so the search returns $Y$. Otherwise every $Y'\in\mathcal Y$ with
+$F(Y')\le\eta$ satisfies
+$\ell(Y',\tilde X)\le F(Y')+\eta/100\le 5\eta/4$.
+This rational inequality excludes $Y$ and provides the required cut.
+If the inequality is inconsistent on the affine space of the search,
+the target is empty.
+
+\lead{Complexity of the search}
+Work in the rational affine space of symmetric blocks satisfying the
+support and total trace constraints. Let $s$ be the order of $Z$ plus
+$\sum_j\dim W_j$. The tuple with blocks $P_{W_j}/s$ and $I/s$ is
+the center of a relative ball of radius $1/(2s)$ in $\mathcal Y$,
+since a perturbation of this size changes each eigenvalue on the
+prescribed subspaces by at most $1/(2s)$.
+If the minimum of $F$ is at most $\eta/2$, mixing a minimizer with
+this whole ball with weight $\eta/(4B)$ produces a relative ball
+of radius $\eta/(8sB)$ with $F\le\eta$. An outer radius of two suffices.
+Passing to rational free coordinates changes logarithmic radii by
+$\poly(D)$ at most, by the minors of the parametrization. At a center
+outside $\mathcal Y$, rational symmetric elimination gives a vector
+with negative quadratic form and hence a separating inequality. Inside
+$\mathcal Y$ use the preceding Boolean procedure.
+The rational ellipsoid method either returns a certificate or rules out
+the stated ball, which proves $\min F>\eta/2$ in the latter case.
+This argument uses no inner radius of $C$.
+
+For completeness, we bound the bit lengths of the ellipsoid centers
+independently of the precision of earlier cuts. Relax each separating
+halfspace to pass through the current center. In dimension $d\ge2$ the
+standard ellipsoid update for this central cut decreases
+volume by a factor at most $e^{-1/(2(d+1))}$. In coordinates of the old
+unit ball it shifts the center by $1/(d+1)$ along the inward normal
+and has semiaxes $d/(d+1)$ in that direction and $d/\sqrt{d^2-1}$
+transversely. Start with radius $B_0\ge1$ and allow
+$T=10 d^2\lceil\log_2(2B_0/r)\rceil$ cuts for target radius $r\le1$.
+All exact updates then have smallest semiaxis at least $b_{\rm min}=2^{-T}$.
+With $\alpha=1/(100d^2)$, round the center within $\alpha b_{\rm min}$ and round
+the shape matrix (squared semiaxes) upwards within $\alpha b_{\rm min}^2$ in
+operator norm by entrywise rounding and a diagonal shift. Enlarge the
+rounded axes by $1+\alpha$ to absorb the center error. This preserves
+containment and still reduces volume by a factor at most $e^{-1/(4d)}$,
+so after $T$ cuts no radius-$r$ ball fits. The largest axis grows at
+most twofold per cut. Dyadic grids of polynomial bit length in $T$
+and $\log B_0$ therefore suffice. Each update before rounding uses
+rational arithmetic and one square root to the required precision.
+In dimension one use interval bisection.
+
+Thus each center has bit length $\poly(D)$, so the same holds for
+the $u_i$. Both bisections for each entry take polynomially many
+queries in $D$ because $\log(1/\rho_0)=\poly(D)$. Their endpoints are
+dyadic interpolations of the initial rational endpoints. Writing the
+queries and the resulting cut therefore also takes $\poly(D)$ bit
+operations. This gives the claimed bound since $m=2^{O(N)}$ and
+$N=O(n+\log(1/\delta_*))$.
+\end{proof}

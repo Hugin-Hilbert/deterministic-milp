@@ -1,0 +1,206 @@
+\section{Gaussian capacity and its derivative}\label{sec:capacity}
+
+Write $k(x)=e^{-\pi\|x\|^2}$ and let $K(\mu,\nu)$ denote the bilinear
+energy with kernel $k(x-y)$. We abbreviate $K(\mu,\mu)$ by $K(\mu)$.
+For nonempty compact $C$, the minimum in \eqref{eq:capacity}
+is attained by weak compactness and is positive. We will use the
+identity
+\[
+ K(\zeta)=\int e^{-\pi\|\xi\|^2}|\widehat\zeta(\xi)|^2\,d\xi\ge0
+\]
+for every finite signed measure $\zeta$. It follows from Fourier inversion
+of the Gaussian in the $2\pi$ convention and Fubini's theorem.
+We put $W(\varnothing)=0$. Capacity is invariant under translations and
+isometric embeddings. It is at least one on nonempty sets and at most
+$e^\pi$ on sets of diameter at most one.
+
+\subsection{The cost of stretching a section}
+A stretch changes both the kernel and its minimizing measure.
+To use the current minimizer for a finite step we must bound the
+additional gain from reoptimizing. Fix a minimizer $\mu$ on $C$,
+write $K_*=K(\mu)$ and introduce a pair $(X,Y)$ by
+\begin{equation}\label{eq:pair}
+ dQ(x,y)=K_*^{-1}k(x-y)\,d\mu(x)\,d\mu(y),\qquad
+ M=2\pi\E_Q (X-Y)(X-Y)^\top .
+\end{equation}
+
+\begin{lemma}\label{lem:stretch}
+We have $0\preceq M\preceq I$. For $B\succeq0$ of trace one and
+$0\le q\le 2^{-16}$,
+\[
+ \log W((I+qB)C)-\log W(C)
+ \le q\tr(BM)+512q^2 .
+\]
+The right derivative at zero is $\tr(BM)$. For any linear expansion
+$A$ (all singular values at least one)
+between spaces of equal dimension, the increase of $\log W$ is at most
+$\log|\det A|$.
+\end{lemma}
+\begin{proof}
+For unit $v$ let $\ell_v(x)=2\pi\langle x,v\rangle^2 k(x)$.
+Its Fourier transform in the $2\pi$ convention is
+$(1-2\pi\langle \xi,v\rangle^2)k(\xi)$. Thus the associated form $L_v$
+satisfies $L_v(\zeta)\le K(\zeta)$ for any finite signed measure $\zeta$.
+For nonnegative $\mu$ we also have
+\[
+ |L_v(\mu,\zeta)|\le10\sqrt{K(\mu)K(\zeta)}.
+\]
+Indeed, apply Cauchy--Schwarz with weight $k$ in frequency space.
+The squared multiplier times $k$ is bounded by
+$64\exp(-\pi\|\xi_\perp\|^2-\pi\langle \xi,v\rangle^2/2)$.
+Its majorant has inverse transform bounded by $64\sqrt2\,k(x)$,
+which can be integrated against the positive product measure.
+These inequalities pass to the convex combination $L_B$ from a spectral
+decomposition of $B$. In particular $L_B(\mu)=K_*\tr(BM)$, and the
+rank-one bounds give the assertion on $M$.
+
+For a linear map $A$ let $A_\#\nu$ denote the image measure.
+Any competing probability $\nu$ on $C$ has $\zeta=\nu-\mu$ with
+$K(\mu,\zeta)\ge0$ by first variation. Set $a=q+q^2/2$. Since
+$B^2\preceq B$, the bound $e^{-s}\ge1-s$ gives
+$k((I+qB)x)\ge k(x)-2\pi a\, x^\top Bx\, k(x)$. Expanding at $\mu$
+and completing the square in $\sqrt{K(\zeta)}$ yields
+\begin{align*}
+ K((I+qB)_\#\nu)
+ &\ge K_*-aL_B(\mu)+(1-a)K(\zeta)-20a\sqrt{K_*K(\zeta)}\\
+ &\ge K_*\big(1-a\tr(BM)-100a^2/(1-a)\big).
+\end{align*}
+Write $u=a\tr(BM)+100a^2/(1-a)$. For $q\le2^{-16}$,
+$u\le 2q$ and $u\le q\tr(BM)+102q^2$. Taking the minimum and using
+$-\log(1-u)\le u+u^2$ gives the claimed bound.
+Testing with $\mu$ itself gives the matching first derivative by
+differentiation on a compact set. Finally,
+\[
+ K(A_\#\nu)=|\det A|^{-1}\int k(A^{-\top}\xi)|\widehat\nu(\xi)|^2\,d\xi
+ \ge |\det A|^{-1}K(\nu).
+\]
+This proves the last assertion after minimization.
+\end{proof}
+
+\subsection{A map with the same directional information}
+
+The covariance in \eqref{eq:pair} involves two points, while the
+derivative test needs a function of one Gaussian input. An observation
+of the midpoint with the right noise level makes the points conditionally
+independent. We then smooth once to control the second moment of the
+derivative.
+
+For $0<\rho<1$ write
+$P_\rho f(g)=\E f(\rho g+\sqrt{1-\rho^2}\,G')$ with $G'$ independent.
+We use the following consequence of the Gaussian Hermite expansion.
+If $F$ is smooth with bounded first derivatives, $DF$ is symmetric and $\Cov F(G)\preceq s^2 I$, then
+\begin{equation}\label{eq:hermite}
+ \E\|D_vP_{1/2}F(G)\|^2\le (s^2/4)\|v\|^2,\qquad
+ \E D P_{1/2}F(G)=\tfrac12\E DF(G).
+\end{equation}
+Indeed the vector in the first expression is the gradient of
+$\langle v,P_{1/2}F\rangle$. Its squared norm in Gaussian $L^2$ gives
+the coefficients of degree $j\ge1$ the factor $j4^{-j}\le1/4$.
+The second identity follows by differentiation and invariance.
+
+\begin{lemma}\label{lem:map}
+There is a bounded smooth map $f\colon\R^n\to C$ satisfying
+\begin{equation}\label{eq:witness}
+ \sym\E Df(G)\succeq M/16,\qquad
+ \E\|D_v f(G)\|^2\le \|v\|^2\quad(v\in\R^n).
+\end{equation}
+If $C$ lies in a subspace, we extend $M$ by zero on its orthogonal complement.
+\end{lemma}
+\begin{proof}
+Set $U=(X+Y)/2$, $a=(8\pi)^{-1/2}$ and $Z=U+aG$ with $G$
+independent of the pair. The identity
+\[
+ \pi\|x-y\|^2+4\pi\|z-(x+y)/2\|^2
+ =2\pi\|z-x\|^2+2\pi\|z-y\|^2
+\]
+shows that given $Z=z$ the two points are independent with common law
+proportional to $e^{-2\pi\|z-x\|^2}d\mu(x)$. Define
+\[
+ m(z)=\E[X\mid Z=z]=\E[U\mid Z=z],\qquad F(g)=\E_U m(U+ag).
+\]
+Both maps take values in $C$ by convexity. The support of $\mu$ is
+bounded, so differentiation under the integral is valid and all the
+conditional covariance matrices are bounded. Differentiation gives
+$Dm(z)=4\pi\Cov(X\mid Z=z)$, so $DF$ is symmetric and
+$\E DF(G)=aM$ by conditional independence. The variance bound uses the
+error in estimating $U$. Since $F(G)-\E U=\E[m(Z)-U\mid G]$,
+\[
+ \Cov F(G)\preceq \E(m(Z)-U)(m(Z)-U)^\top
+ \preceq \E(Z-U)(Z-U)^\top=a^2 I .
+\]
+The second inequality is least squares in each direction.
+Apply \eqref{eq:hermite} to $f=P_{1/2}F$. We get
+$\E Df=(a/2)M$ with $a/2>1/16$, and
+$\E\|D_v f\|^2\le(a^2/4)\|v\|^2$. All identities hold in the
+original coordinates even for a singular law $\mu$.
+\end{proof}
+
+\subsection{Paying for all labels}\label{sec:branch}
+
+A branch projects onto a $d$-dimensional subspace $J$, $d>0$, and
+fixes the projected value $u$. Denote the section translated into
+the orthogonal complement by
+$C_u=\{y\in J^\perp:u+y\in C\}$. We use the following counting
+consequence of the lattice algorithm in Appendix~\ref{sec:lattice}.
+For any rank-$d$ lattice $\Gamma$ in $J$ with $\tau(\Gamma)\ge c>0$,
+\begin{equation}\label{eq:ball}
+ \#((z+\Gamma)\cap j\sqrt d B_2^d)\le [A_c(1+j)]^d\qquad(j\ge0)
+\end{equation}
+uniformly in $z$. Here and below $A_c$ may increase by absolute factors.
+Corollary~\ref{cor:filter-ball} proves \eqref{eq:ball} directly from
+the lattice procedure.
+
+\begin{lemma}\label{lem:branch}
+For such a lattice and any translate,
+\[
+ \sum_{u\in z+\Gamma}W(C_u)\le A_c^d W(C).
+\]
+Suppose $J,z,\Gamma$ are rational, $C\subseteq[-2^b,2^b]^n$ is compact
+and convex, and $L_0$ includes the rational data and the ambient dimension.
+We can list all labels with nonempty sections deterministically in
+$2^{O_c(d)}(1+W(C))\poly(L_0,b)$ bit operations and Boolean tests of
+intersection of $C$ with at most $2d$ rational inequalities at a time.
+\end{lemma}
+\begin{proof}
+Ignore empty sections and assume at least one remains. Write $w_u=W(C_u)$,
+$s=\sum w_u$, and let $\mu_u$ minimize the energy on $C_u$.
+Mix their lifts to $C$ with weights $w_u/s$. The Gaussian factors over
+orthogonal summands, and $K(\mu_u,\mu_v)\le(w_u w_v)^{-1/2}$ by positive
+definiteness. The energy of the mixture is at most
+\[
+ s^{-2}\sum_{u,v} k(u-v)\sqrt{w_uw_v}
+ \le s^{-1}\sum_{\gamma\in\Gamma}k(\gamma)\le A_c^d/s.
+\]
+The last inequality sums \eqref{eq:ball} in shells of width $\sqrt d$.
+The definition of $W(C)$ now proves the first claim.
+
+For enumeration, one query first handles $C=\varnothing$. Otherwise
+let $Q=P_J C$ and take a maximal
+$\sqrt d$-separated subset of $Q$ of size $N$, only for the analysis.
+Lift each point arbitrarily to $C$. Within distance $j\sqrt d$ of any
+projected point there are at most $(1+2j)^d$ projected points by packing.
+The uniform law on the lifts thus has energy at most $A^d/N$ for an
+absolute $A$. Consequently $N\le A^d W(C)$ and
+$\vol(Q+2\sqrt d B_2^d)\le A_1^d W(C)$ by covering with $N$ balls
+of radius $3\sqrt d$.
+
+Choose rational orthogonal basis vectors in $J$ and use powers of two
+to put each length in $[1,2]$. Visit the closed unit grid cells in these
+coordinates that intersect $Q$. To find a starting cell, begin with an
+integer box containing $Q$ and bisect at integer endpoints until the
+side lengths are one. Keep an intersecting half at every step, including
+both boundaries in a split. Test each box by pulling its inequalities
+back to $C$. From each new intersecting cell test the at most $3^d$
+neighbors whose indices differ by at most one in each coordinate.
+Use a dictionary to avoid visiting a cell twice. Segments in $Q$ give
+connectivity even for lower-dimensional $Q$. The visited cells have
+disjoint interiors, volume at least one and lie in the displayed
+neighborhood. In each cell enumerate the lattice points of a containing
+ball of radius $\sqrt d$ in grid coordinates, using the exact routine
+in Appendix~\ref{sec:lattice}. The coordinate change loses at most a
+factor two in $\tau$. By \eqref{eq:ball} the number of candidates per cell
+is $2^{O_c(d)}$. Check the labels by querying the corresponding $d$
+equalities and remove duplicates by sorting. The given box and basis
+bounds give polynomial bit length for every grid index and label.
+In particular the logarithm of the list size is polynomial as well.
+\end{proof}
