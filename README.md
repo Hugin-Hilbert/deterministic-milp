@@ -12,9 +12,9 @@ Let $n$ count integer variables, $k$ continuous variables and $m$ original const
 
 | Setting | Bound |
 | --- | --- |
-| Explicit rational data of total length $L$, with no prescribed box | $2^{O(n)}\operatorname{poly}(L)$ bit operations |
-| Explicit real data with integer variables in $[-2^b,2^b]^n$ | $2^{O(n)}\operatorname{poly}(m,k,1+b)$ arithmetic, comparison and control steps |
-| Compact convex set in that box, accessed by exact intersection tests | $2^{O(n)}\operatorname{poly}(1+b)$ queries and additional bit operations for integer feasibility and recovery |
+| Explicit rational data of total length $L$, with no prescribed box | $2^{O(n)}\mathrm{poly}(L)$ bit operations |
+| Explicit real data with integer variables in $[-2^b,2^b]^n$ | $2^{O(n)}\mathrm{poly}(m,k,1+b)$ arithmetic, comparison and control steps |
+| Compact convex set in that box, accessed by exact intersection tests | $2^{O(n)}\mathrm{poly}(1+b)$ queries and additional bit operations for integer feasibility and recovery |
 
 A query asks whether the convex set meets at most $6n+2$ closed rational halfspaces simultaneously. For the projection of a linear program, this costs one continuous LP on the original variables. The algorithm needs no inner radius or bound on the separation of objective values.
 
